@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Formulário Diagnóstico Operacional</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --space-12: 3rem; --space-16: 4rem;
+      --radius-sm: 0.5rem; --radius-md: 0.875rem; --radius-lg: 1.25rem; --radius-full: 9999px;
+      --color-bg: #f7f6f2; --color-surface: #ffffff; --color-surface-2: #f3f0ec; --color-border: #d8d4cd;
+      --color-text: #26231d; --color-muted: #66625d; --color-primary: #01696f; --color-primary-hover: #0c4e54;
+      --color-chip: #dceceb; --color-focus: rgba(1,105,111,.18); --shadow-sm: 0 6px 18px rgba(37,35,29,.06);
+      --shadow-md: 0 18px 40px rgba(37,35,29,.10);
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1f1d1a; --color-surface-2: #25231f; --color-border: #3b3833;
+      --color-text: #efede7; --color-muted: #b1aca3; --color-primary: #4f98a3; --color-primary-hover: #76b2bb;
+      --color-chip: #2a3434; --color-focus: rgba(79,152,163,.22); --shadow-sm: 0 8px 20px rgba(0,0,0,.22);
+      --shadow-md: 0 20px 44px rgba(0,0,0,.32);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0; font-family: 'Inter', system-ui, sans-serif; font-size: var(--text-base); line-height: 1.55;
+      background: linear-gradient(180deg, var(--color-bg), var(--color-surface-2)); color: var(--color-text);
+    }
+    .shell { max-width: 980px; margin: 0 auto; padding: var(--space-6) var(--space-4) var(--space-16); }
+    .topbar {
+      display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); margin-bottom: var(--space-8);
+      position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px);
+      background: color-mix(in srgb, var(--color-bg) 84%, transparent); padding: var(--space-4) 0;
+    }
+    .brand h1 { font-size: var(--text-xl); line-height: 1.1; margin: 0 0 var(--space-2); }
+    .brand p { margin: 0; color: var(--color-muted); max-width: 58ch; }
+    .theme-toggle {
+      border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); border-radius: var(--radius-full);
+      padding: 0.8rem 1rem; min-width: 44px; min-height: 44px; box-shadow: var(--shadow-sm);
+    }
+    .intro, .section-card, .submit-card {
+      background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+    .intro { padding: var(--space-6); margin-bottom: var(--space-8); }
+    .intro-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-4); margin-top: var(--space-5); }
+    .pill {
+      display: inline-flex; align-items: center; gap: var(--space-2); background: var(--color-chip); color: var(--color-text);
+      border-radius: var(--radius-full); padding: 0.45rem 0.8rem; font-size: var(--text-sm); font-weight: 600;
+    }
+    .section-card { padding: var(--space-6); margin-bottom: var(--space-6); }
+    .section-header { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin-bottom: var(--space-5); }
+    .section-title { margin: 0; font-size: var(--text-lg); }
+    .question { padding: var(--space-5) 0; border-top: 1px solid var(--color-border); }
+    .question:first-of-type { border-top: 0; padding-top: 0; }
+    .question-title { margin: 0 0 var(--space-2); font-size: 1.05rem; }
+    .question-help { margin: 0 0 var(--space-4); color: var(--color-muted); font-size: var(--text-sm); }
+    .stack { display: grid; gap: var(--space-4); }
+    .two-col { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+    .three-col { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+    .mini-grid { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+    .role-card, .group-box {
+      background: var(--color-surface-2); border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: var(--space-4);
+    }
+    .group-box h4, .role-card h4 { margin: 0 0 var(--space-3); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: .04em; }
+    label { display: block; font-weight: 500; margin-bottom: var(--space-2); }
+    .checklist label, .inline-choice label { display: flex; align-items: center; gap: var(--space-2); margin-bottom: var(--space-2); font-weight: 400; }
+    input[type="text"], input[type="number"], input[type="date"], input[type="file"], textarea, select {
+      width: 100%; border: 1px solid var(--color-border); border-radius: var(--radius-sm); background: var(--color-surface);
+      color: var(--color-text); padding: 0.85rem 0.95rem; min-height: 46px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    input:focus, textarea:focus, select:focus {
+      outline: none; border-color: var(--color-primary); box-shadow: 0 0 0 4px var(--color-focus);
+    }
+    fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+    legend { font-weight: 600; margin-bottom: var(--space-3); }
+    .inline-choice { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+    .submit-card { padding: var(--space-6); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-4); }
+    .submit-card p { margin: 0; color: var(--color-muted); max-width: 56ch; }
+    .actions { display: flex; flex-wrap: wrap; gap: var(--space-3); }
+    .btn {
+      min-height: 46px; padding: 0.9rem 1.15rem; border-radius: var(--radius-full); border: 1px solid transparent;
+      font-weight: 600; cursor: pointer;
+    }
+    .btn-primary { background: var(--color-primary); color: #fff; }
+    .btn-primary:hover { background: var(--color-primary-hover); }
+    .btn-secondary { background: transparent; color: var(--color-text); border-color: var(--color-border); }
+    .required::after { content: ' *'; color: #b42318; }
+    .small { font-size: var(--text-sm); color: var(--color-muted); }
+    .sticky-nav { display: flex; gap: var(--space-2); flex-wrap: wrap; margin-top: var(--space-4); }
+    .sticky-nav a {
+      text-decoration: none; color: var(--color-primary); background: var(--color-chip); padding: 0.55rem 0.8rem; border-radius: var(--radius-full); font-size: var(--text-sm); font-weight: 600;
+    }
+    @media (max-width: 640px) {
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .submit-card { align-items: flex-start; }
+      .actions { width: 100%; }
+      .actions .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <h1>Formulário de Diagnóstico Operacional</h1>
+        <p>Versão organizada para preenchimento rápido, mantendo a estrutura das perguntas, os tipos de resposta e a separação por seções.</p>
+        <nav class="sticky-nav" aria-label="Navegação por seção">
+          <a href="#secao1">Estrutura operacional</a>
+          <a href="#secao2">Financeiro e fiscal</a>
+          <a href="#secao3">Dados comerciais</a>
+        </nav>
+      </div>
+      <button class="theme-toggle" type="button" data-theme-toggle aria-label="Alternar tema">◐</button>
+    </div>
+
+    <section class="intro" aria-labelledby="intro-title">
+      <h2 id="intro-title" class="section-title">Como responder</h2>
+      <p>O formulário foi montado para ficar leve de preencher: perguntas relacionadas estão agrupadas, os campos numéricos foram separados por assunto e os blocos repetidos ficaram padronizados.</p>
+      <div class="intro-grid">
+        <span class="pill">17 perguntas</span>
+        <span class="pill">3 seções</span>
+        <span class="pill">Campos curtos e objetivos</span>
+        <span class="pill">Compatível com computador e celular</span>
+      </div>
+    </section>
+
+    <form>
+      <section class="section-card" id="secao1" aria-labelledby="s1-title">
+        <div class="section-header">
+          <span class="pill">Seção 1</span>
+          <h2 id="s1-title" class="section-title">Estrutura operacional</h2>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">1. Função de cada sócio</h3>
+          <p class="question-help">Tipo sugerido: caixas de seleção.</p>
+          <div class="two-col">
+            <fieldset class="role-card">
+              <legend>Sócio 1</legend>
+              <div class="checklist">
+                <label><input type="checkbox" name="socio1_funcao" value="producao"> Produção</label>
+                <label><input type="checkbox" name="socio1_funcao" value="acabamento"> Acabamento</label>
+                <label><input type="checkbox" name="socio1_funcao" value="marketing"> Marketing/Ads</label>
+                <label><input type="checkbox" name="socio1_funcao" value="comercial"> Comercial/Atendimento</label>
+                <label><input type="checkbox" name="socio1_funcao" value="financeiro"> Financeiro</label>
+                <label><input type="checkbox" name="socio1_funcao" value="compras"> Compras</label>
+                <label class="required">Outro<input type="text" name="socio1_outro" placeholder="Descreva outra função"></label>
+              </div>
+            </fieldset>
+            <fieldset class="role-card">
+              <legend>Sócio 2</legend>
+              <div class="checklist">
+                <label><input type="checkbox" name="socio2_funcao" value="producao"> Produção</label>
+                <label><input type="checkbox" name="socio2_funcao" value="acabamento"> Acabamento</label>
+                <label><input type="checkbox" name="socio2_funcao" value="marketing"> Marketing/Ads</label>
+                <label><input type="checkbox" name="socio2_funcao" value="comercial"> Comercial/Atendimento</label>
+                <label><input type="checkbox" name="socio2_funcao" value="financeiro"> Financeiro</label>
+                <label><input type="checkbox" name="socio2_funcao" value="compras"> Compras</label>
+                <label class="required">Outro<input type="text" name="socio2_outro" placeholder="Descreva outra função"></label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">2. Carga horária efetiva MAR/26</h3>
+          <p class="question-help">Tipo sugerido: resposta curta numérica.</p>
+          <div class="two-col">
+            <div>
+              <label for="horas1">Sócio 1 — horas totais no mês</label>
+              <input id="horas1" type="number" min="0" step="0.1" placeholder="Ex.: 176">
+            </div>
+            <div>
+              <label for="horas2">Sócio 2 — horas totais no mês</label>
+              <input id="horas2" type="number" min="0" step="0.1" placeholder="Ex.: 160">
+            </div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">3. Tempo de ciclo do SKU mais vendido</h3>
+          <p class="question-help">Tipo sugerido: resposta curta.</p>
+          <div class="two-col">
+            <div>
+              <label for="sku_nome">Nome do SKU</label>
+              <input id="sku_nome" type="text" placeholder="Digite o SKU mais vendido">
+            </div>
+            <div>
+              <label for="sku_tempo">Tempo do início da impressão até embalado para Correios (minutos)</label>
+              <input id="sku_tempo" type="number" min="0" step="1" placeholder="Ex.: 42">
+            </div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">4. Índice de perda/refugo</h3>
+          <p class="question-help">Percentual de peças iniciadas que não viram produto vendável.</p>
+          <label for="refugo">Percentual (%)</label>
+          <input id="refugo" type="number" min="0" max="100" step="0.01" placeholder="Ex.: 3,5">
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">5. Capacidade produtiva máxima</h3>
+          <p class="question-help">Peças por mês sem contratação adicional.</p>
+          <label for="capacidade">Peças/mês</label>
+          <input id="capacidade" type="number" min="0" step="1" placeholder="Ex.: 1200">
+        </div>
+      </section>
+
+      <section class="section-card" id="secao2" aria-labelledby="s2-title">
+        <div class="section-header">
+          <span class="pill">Seção 2</span>
+          <h2 id="s2-title" class="section-title">Dados financeiros e fiscais</h2>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">6. Regime de baixa de pedidos no ERP</h3>
+          <div class="stack">
+            <label><input type="radio" name="baixa_erp" value="gateway"> Na confirmação de pagamento pelo gateway</label>
+            <label><input type="radio" name="baixa_erp" value="compensacao"> Na compensação bancária do valor líquido</label>
+            <label><input type="radio" name="baixa_erp" value="outro"> Outro</label>
+            <input type="text" placeholder="Se marcou outro, descreva aqui">
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">7. Processo de importação de resina</h3>
+          <div class="stack">
+            <fieldset class="group-box">
+              <legend>Canal</legend>
+              <div class="inline-choice">
+                <label><input type="radio" name="canal_resina" value="redirecionador"> Redirecionador</label>
+                <label><input type="radio" name="canal_resina" value="importa_facil"> Importa fácil</label>
+                <label><input type="radio" name="canal_resina" value="direto_fabricante"> Direto fabricante</label>
+                <label><input type="radio" name="canal_resina" value="outro"> Outro</label>
+              </div>
+            </fieldset>
+            <div class="two-col">
+              <div>
+                <label for="nome_servico">Nome do serviço</label>
+                <input id="nome_servico" type="text" placeholder="Ex.: nome do despachante ou serviço">
+              </div>
+              <div>
+                <label for="lead_time">Lead time médio (dias corridos)</label>
+                <input id="lead_time" type="number" min="0" step="1" placeholder="Ex.: 28">
+              </div>
+            </div>
+            <fieldset class="group-box">
+              <legend>Forma de pagamento</legend>
+              <div class="inline-choice">
+                <label><input type="radio" name="pagto_resina" value="cartao"> Cartão internacional</label>
+                <label><input type="radio" name="pagto_resina" value="wire"> Wire/Remessa</label>
+                <label><input type="radio" name="pagto_resina" value="outro"> Outro</label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">8. Últimos 3 lotes importados</h3>
+          <p class="question-help">Anexar PDF da fatura e comprovante de pagamento dos três últimos lotes.</p>
+          <div class="stack">
+            <div>
+              <label for="lotes_upload">Upload de arquivos</label>
+              <input id="lotes_upload" type="file" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+              <p class="small">Sugestão: permitir múltiplos arquivos e limitar aos formatos aceitos pela sua plataforma.</p>
+            </div>
+            <div class="stack">
+              <div class="group-box">
+                <h4>Lote 1</h4>
+                <div class="mini-grid">
+                  <div><label>Data pagto<input type="date"></label></div>
+                  <div><label>Chegada<input type="date"></label></div>
+                  <div><label>Produto (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Frete (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Taxas (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Litros<input type="number" min="0" step="0.01"></label></div>
+                </div>
+              </div>
+              <div class="group-box">
+                <h4>Lote 2</h4>
+                <div class="mini-grid">
+                  <div><label>Data pagto<input type="date"></label></div>
+                  <div><label>Chegada<input type="date"></label></div>
+                  <div><label>Produto (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Frete (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Taxas (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Litros<input type="number" min="0" step="0.01"></label></div>
+                </div>
+              </div>
+              <div class="group-box">
+                <h4>Lote 3</h4>
+                <div class="mini-grid">
+                  <div><label>Data pagto<input type="date"></label></div>
+                  <div><label>Chegada<input type="date"></label></div>
+                  <div><label>Produto (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Frete (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Taxas (R$)<input type="number" min="0" step="0.01"></label></div>
+                  <div><label>Litros<input type="number" min="0" step="0.01"></label></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">9. Posição de estoque em 03/05/26</h3>
+          <div class="three-col">
+            <div><label>Resina a custo de aquisição (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Produtos acabados a custo (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Embalagens/insumos a custo (R$)<input type="number" min="0" step="0.01"></label></div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">10. Antecipação de recebíveis</h3>
+          <div class="three-col">
+            <div><label>Valor médio antecipado/mês (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Taxa (% por operação ou a.m.)<input type="text" placeholder="Ex.: 2,19% a.m."></label></div>
+            <div><label>Instituição<input type="text" placeholder="Ex.: banco ou fintech"></label></div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">11. Despesas fixas mensais</h3>
+          <div class="mini-grid">
+            <div><label>Aluguel (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Energia (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Água (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Internet (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Contabilidade (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Softwares (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Pró-labore atual (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Outros (R$)<input type="number" min="0" step="0.01"></label></div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">12. Conciliação DRE vs Caixa</h3>
+          <div class="stack">
+            <div class="group-box">
+              <h4>Fev/26</h4>
+              <div class="two-col">
+                <div><label>Resultado DRE (R$)<input type="number" min="0" step="0.01"></label></div>
+                <div><label>Variação real de caixa no banco (R$)<input type="number" step="0.01"></label></div>
+              </div>
+            </div>
+            <div class="group-box">
+              <h4>Mar/26</h4>
+              <div class="two-col">
+                <div><label>Resultado DRE (R$)<input type="number" min="0" step="0.01"></label></div>
+                <div><label>Variação real de caixa no banco (R$)<input type="number" step="0.01"></label></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-card" id="secao3" aria-labelledby="s3-title">
+        <div class="section-header">
+          <span class="pill">Seção 3</span>
+          <h2 id="s3-title" class="section-title">Dados comerciais</h2>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">13. Taxa de recompra 180 dias</h3>
+          <div class="two-col">
+            <div>
+              <label>Clientes de Out-Dez/25 que recompraram até Mar/26 (%)</label>
+              <input type="number" min="0" max="100" step="0.01" placeholder="Ex.: 18,4">
+            </div>
+            <fieldset class="group-box">
+              <legend>Medição</legend>
+              <label><input type="checkbox"> Não mensurado</label>
+            </fieldset>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">14. Top 3 objeções de não-compra</h3>
+          <p class="question-help">Tipo sugerido: caixas de seleção, máximo de 3 opções.</p>
+          <div class="checklist">
+            <label><input type="checkbox"> Valor do frete</label>
+            <label><input type="checkbox"> Prazo de entrega</label>
+            <label><input type="checkbox"> Preço vs concorrência</label>
+            <label><input type="checkbox"> Risco de alergia</label>
+            <label><input type="checkbox"> Indisponibilidade de tamanho/modelo</label>
+            <label>Outro<input type="text" placeholder="Descreva outra objeção"></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">15. Top 3 motivos de devolução/reembolso</h3>
+          <p class="question-help">Tipo sugerido: caixas de seleção, máximo de 3 opções.</p>
+          <div class="checklist">
+            <label><input type="checkbox"> Erro de tamanho</label>
+            <label><input type="checkbox"> Avaria no produto</label>
+            <label><input type="checkbox"> Reação alérgica</label>
+            <label><input type="checkbox"> Atraso na entrega</label>
+            <label><input type="checkbox"> Divergência vs anunciado</label>
+            <label>Outro<input type="text" placeholder="Descreva outro motivo"></label>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">16. Faturamento bruto MAR/26 por canal</h3>
+          <div class="mini-grid">
+            <div><label>Site próprio (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Marketplaces (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>Venda direta WhatsApp/Instagram (R$)<input type="number" min="0" step="0.01"></label></div>
+            <div><label>PDV físico/Parceiros (R$)<input type="number" min="0" step="0.01"></label></div>
+          </div>
+        </div>
+
+        <div class="question">
+          <h3 class="question-title">17. Remuneração alvo dos sócios</h3>
+          <div class="stack">
+            <div class="two-col">
+              <div><label>Sócio 1 precisa retirar líquido (R$/mês)<input type="number" min="0" step="0.01"></label></div>
+              <div><label>Sócio 2 precisa retirar líquido (R$/mês)<input type="number" min="0" step="0.01"></label></div>
+            </div>
+            <fieldset class="group-box">
+              <legend>Se não atingido em 90 dias, diretriz</legend>
+              <div class="stack">
+                <label><input type="radio" name="diretriz_90"> Encerrar operação</label>
+                <label><input type="radio" name="diretriz_90"> Reduzir para 1 sócio-operador</label>
+                <label><input type="radio" name="diretriz_90"> Manter como atividade secundária</label>
+                <label><input type="radio" name="diretriz_90"> Buscar investidor/sócio</label>
+              </div>
+            </fieldset>
+          </div>
+        </div>
+      </section>
+
+      <section class="submit-card">
+        <div>
+          <h2 class="section-title">Pronto para uso</h2>
+          <p>Este modelo funciona como formulário web e também serve como base visual para montar o mesmo conteúdo no Google Forms ou Microsoft Forms.</p>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" type="submit">Enviar respostas</button>
+          <button class="btn btn-secondary" type="reset">Limpar formulário</button>
+        </div>
+      </section>
+    </form>
+  </div>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const toggle = document.querySelector('[data-theme-toggle]');
+      let theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      root.setAttribute('data-theme', theme);
+      toggle.addEventListener('click', function () {
+        theme = theme === 'dark' ? 'light' : 'dark';
+        root.setAttribute('data-theme', theme);
+      });
+
+      document.querySelectorAll('.question').forEach((question) => {
+        const checks = question.querySelectorAll('input[type="checkbox"]');
+        const help = question.querySelector('.question-help');
+        const isTop3 = /Top 3/.test(question.textContent);
+        if (!isTop3 || checks.length === 0) return;
+        checks.forEach((box) => {
+          box.addEventListener('change', () => {
+            const checked = Array.from(checks).filter(c => c.checked);
+            if (checked.length > 3) {
+              box.checked = false;
+              alert('Selecione no máximo 3 opções nesta pergunta.');
+            }
+          });
+        });
+        if (help) help.textContent += ' O formulário limita a seleção a 3 opções.';
+      });
+    })();
+  </script>
+</body>
+</html>
